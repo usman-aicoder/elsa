@@ -1,0 +1,31 @@
+# Phase 5 gate: questions about my own data (data-sample/, "now" = Fri 30 Oct 2026 14:05).
+# Run on the Pi:  python scripts/run_chat_eval.py
+# must:     every group must match; a group is a list of alternatives (any one is enough).
+# must_not: none of these may appear (invented details). Matching ignores case.
+
+- question: How much did I spend on groceries this month?
+  must: [["741.80", "741.8"]]
+- question: How much have I spent this week?
+  must: [["562.50", "562.5"]]
+- question: Tell me the total expenses from 27th October till 29th October
+  must: [["513.50", "513.5"]]
+  must_not: ["562.5", "2544.8"]
+- question: When is my car service?
+  must: [["5 Nov", "November 5", "5th", "Thursday"], ["10:00", "10 am", "10am"]]
+  must_not: ["Odenplan"]
+- question: Where is my dentist appointment?
+  must: [["Odenplan"]]
+- question: What is happening tomorrow?
+  must: [["Halloween"]]
+- question: Where is the guest Wi-Fi password?
+  must: [["fridge"]]
+- question: When does the plumber come?
+  must: [["Friday"], ["10"]]
+- question: Did I spend anything on health this month?
+  must: [["320"]]
+- question: What time is padel with Ali?
+  must: [["18:30", "6:30"]]
+- question: When is my flight to London?
+  must: [["don't have", "do not have", "no flight", "not in your data", "no information",
+          "couldn't find", "could not find", "no record", "not have"]]
+  must_not: ["London at", "departs", "Arlanda", "Heathrow"]

@@ -1,0 +1,13 @@
+# Runtime dependencies, pinned. Install on the Pi into ~/elsa-env.
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+httpx==0.28.1
+psutil==6.1.1
+apscheduler==3.11.0
+pyyaml==6.0.2
+tzdata==2025.2  # timezone database for Windows dev machines; harmless on the Pi
+# cactus-needle is installed separately on the Pi (see docs/INSTALL.md)
+# and pinned here once the version that runs on ARM64 is confirmed.
+pillow==11.1.0  # tidies receipt photos before they are read

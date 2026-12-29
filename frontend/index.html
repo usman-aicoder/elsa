@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Elsa</title>
+    <meta name="theme-color" content="#e7eef5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <script>
+      // Before the first paint, so nothing flashes (same rules as src/theme.ts and
+      // src/appearance.ts): Auto is dark from 22:00 to 06:00; accent and card style come
+      // from the last settings this browser saw.
+      try {
+        var t = localStorage.getItem('elsa-theme')
+        var h = new Date().getHours()
+        var dark = t === 'dark' || (t !== 'light' && (h >= 22 || h < 6))
+        var root = document.documentElement
+        root.classList.toggle('dark', dark)
+        var a = JSON.parse(localStorage.getItem('elsa-appearance') || '{}')
+        if (a.accent) root.dataset.accent = a.accent
+        if (a.cards) root.dataset.cards = a.cards
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="text-slate-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

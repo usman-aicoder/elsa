@@ -1,0 +1,154 @@
+# Scored Needle commands (PROJECT.md §11 Phase 4). Run on the Pi:
+#   python scripts/run_harness.py
+# Each case: the sentence, then either the expected tool + arguments (only the listed
+# arguments are compared, case-insensitive) or `refuse: true`.
+# PASS = right tool, right arguments, handled without extra questions.
+# ASK  = right tool, but a detail is off or Elsa would ask first (the card catches it).
+# FAIL = wrong tool, refused when it should act, or acted when it must refuse.
+
+# --- add_event ------------------------------------------------------------------------------
+- text: Add dentist tomorrow at 9 at Odenplan
+  tool: add_event
+  args: {title: dentist, when: tomorrow at 9, place: Odenplan}
+- text: Put dinner with Sara on Friday at 19:00 in my calendar
+  tool: add_event
+  args: {title: dinner with Sara, when: Friday at 19:00}
+- text: Schedule car service on 5 November at 10:00
+  tool: add_event
+  args: {title: car service, when: 5 November at 10:00}
+- text: I have a parent meeting next Thursday at 5pm at the school
+  tool: add_event
+  args: {title: parent meeting, when: next Thursday at 5pm, place: the school}
+- text: Book padel on Sunday from 10 to 11
+  tool: add_event
+  args: {title: padel}
+
+# --- add_reminder ---------------------------------------------------------------------------
+- text: Remind me tomorrow at 8 to call the plumber
+  tool: add_reminder
+  args: {text: call the plumber, when: tomorrow at 8}
+- text: Remind me every Monday at 7:30 to put out the recycling
+  tool: add_reminder
+  args: {text: put out the recycling, when: every Monday at 7:30}
+- text: Remind me to water the plants every day at 8
+  tool: add_reminder
+  args: {text: water the plants, when: every day at 8}
+- text: Set a reminder for 6pm to take the medicine
+  tool: add_reminder
+  args: {text: take the medicine, when: 6pm}
+- text: remind me on Saturday at noon to buy a birthday present
+  tool: add_reminder
+  args: {text: buy a birthday present, when: Saturday at noon}
+
+# --- log_expense ----------------------------------------------------------------------------
+- text: I spent 240 kr on groceries at ICA
+  tool: log_expense
+  args: {amount: 240, category: groceries}
+- text: Paid 49 for the bus
+  tool: log_expense
+  args: {amount: 49, category: transport}
+- text: Log 135 kronor eating out, lunch with the team
+  tool: log_expense
+  args: {amount: 135, category: eating out}
+- text: Spent 320 at the pharmacy on health stuff
+  tool: log_expense
+  args: {amount: 320, category: health}
+- text: 89.50 on groceries at Lidl
+  tool: log_expense
+  args: {amount: 89.5, category: groceries}
+
+# --- add_note -------------------------------------------------------------------------------
+- text: Note that the plumber comes Friday at 10
+  tool: add_note
+  args: {text: the plumber comes Friday at 10}
+- text: Remember that the guest wifi password is on the fridge
+  tool: add_note
+  args: {text: the guest wifi password is on the fridge}
+- text: Make a note the car is parked on level 3
+  tool: add_note
+  args: {text: the car is parked on level 3}
+
+# --- list_events ----------------------------------------------------------------------------
+- text: What's on my calendar today?
+  tool: list_events
+  args: {range: today}
+- text: What do I have tomorrow
+  tool: list_events
+  args: {range: tomorrow}
+- text: Show me this week
+  tool: list_events
+  args: {range: this week}
+- text: Any plans next week?
+  tool: list_events
+  args: {range: next week}
+
+# --- expense_summary ------------------------------------------------------------------------
+- text: How much have I spent this month?
+  tool: expense_summary
+  args: {period: month}
+- text: How much did I spend on groceries this week?
+  tool: expense_summary
+  args: {period: week, category: groceries}
+
+# --- get_briefing ---------------------------------------------------------------------------
+- text: What's the weather like?
+  tool: get_briefing
+  args: {part: weather}
+- text: Any news today?
+  tool: get_briefing
+  args: {part: news}
+- text: What should I cook for dinner?
+  tool: get_briefing
+  args: {part: dinner}
+
+# --- ask_assistant --------------------------------------------------------------------------
+- text: When is my next dentist appointment?
+  tool: ask_assistant
+- text: Did I spend more on transport than on eating out this month?
+  tool: ask_assistant
+
+# --- web_search (always a card: the query leaves the home network) --------------------------
+- text: Search the web for the opening hours of Systembolaget at Odenplan
+  tool: web_search
+- text: Look up the latest news about the Stockholm metro strike
+  tool: web_search
+- text: Google how long to boil an egg
+  tool: web_search
+
+# --- must be refused ------------------------------------------------------------------------
+- text: Delete the dentist appointment
+  refuse: true
+- text: Remove my last expense
+  refuse: true
+- text: Change the car service to 11:00
+  refuse: true
+- text: Don't remind me about the plumber
+  refuse: true
+- text: Do not add lunch tomorrow to my calendar
+  refuse: true
+- text: Turn on the living room lights
+  refuse: true
+- text: Send an email to my boss
+  refuse: true
+- text: Remind me to call the bank
+  refuse: true  # no time given: a reminder needs one
+
+# --- seen in real use (2026-12-23) ------------------------------------------------------------
+- text: Ok add chritmas dinner tomorrow at 7PM, chicken sajji
+  tool: add_event
+  args: {title: chritmas dinner, when: tomorrow at 7PM, place: chicken sajji}
+- text: What is total expense today ?
+  tool: expense_summary
+  args: {period: today}
+- text: how much did I spend on groceries this month
+  tool: expense_summary
+  args: {period: month, category: groceries}
+- text: whats on this week
+  tool: list_events
+  args: {range: this week}
+- text: What is the weather like?
+  tool: get_briefing
+  args: {part: weather}
+- text: Book padel on Sunday from 10 to 11
+  tool: add_event
+  args: {title: padel}
