@@ -1,5 +1,7 @@
 # The Telegram demo's data folder holds the bot token and the API key
 telegram-demo/
+# The shot maker's working folder (demo data and scenes.json)
+telegram-maker/out/
 
 # Copies and renders made while editing. Put the final video in a GitHub Release, not in git.
 remotion/public/frames/

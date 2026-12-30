@@ -18,7 +18,8 @@ chat in this folder and say: *"Read demo-video/README.md and do option A."*
 |---|---|
 | `frames/` | 36 screenshots of the web app at 3840×2160 (4K), numbered in story order |
 | `social-preview.png` | The 1280×640 image for GitHub → Settings → General → Social preview |
-| `telegram-shots/` | Your phone screenshots from the demo bot go here (T2.png … T6.png) |
+| `telegram-shots/` | 15 phone screenshots of one day with Elsa in Telegram (`01_…` to `15_…`), listed in its README |
+| `telegram-maker/` | Makes those screenshots again from Elsa's real code, if the wording changes |
 | `music/` | One royalty-free track goes here as `music.mp3` |
 | `gpu-clips/` | Clips made with option B go here |
 | `start-telegram-demo.ps1` | Starts Elsa on the demo family, for the Telegram shots |
@@ -45,8 +46,15 @@ only needed for the Telegram demo in step 1.
 
 ## Step 1: the Telegram shots
 
-Take these from **Elsa on the demo family with a new bot**, never from a bot that has your real
-data.
+**Done already:** `telegram-shots/` has 15 shots of one day in Telegram. They show the briefing,
+the health check-in, a card and Yes, water, money, tomorrow, the shopping list, a reminder and
+the report card. They were made from Elsa's real messages by `telegram-maker/`. The video can be
+made from them alone, so skip to the shot list.
+
+**Optional, real phone shots:** for what the maker can't show, take real screenshots. That's a
+receipt photo, a voice message, or calories from a sentence like "Dinner: chicken soup and two
+breads". Take them from **Elsa on the demo family with a new bot**, never from a bot that has
+your real data.
 
 1. **Set up once** (only on a new computer):
 
@@ -88,41 +96,51 @@ the cloud model because the receipts switch is on.
 
 **Afterwards:**
 
-- Save the shots in `demo-video/telegram-shots/` as `T2.png`, `T3.png` and so on.
+- Save the shots in `demo-video/telegram-shots/` as `T4_receipt.png`, `T5_calories.png` and so
+  on.
 - Remove the API key in Settings, or start once with `-Fresh`, which deletes the demo data with
   the key and the token.
 
 ## The shot list (about 75 seconds, 16:9)
 
-Most people watch muted, so **every shot has its caption on screen**. "T" shots are the Telegram
-screenshots; everything else is a file in `frames/`.
+Most people watch muted, so **every shot has its caption on screen**. Shots marked **TG** are
+files in `telegram-shots/`; everything else is a file in `frames/`.
 
 | # | Shot | Seconds | Caption on screen |
 |---|---|---|---|
 | 1 | `01_title` | 3 | (the card itself) |
-| 2 | `02_home` | 3 | Everything for today on one screen. |
-| 3 | `03_card_talk` | 2.5 | (the card itself) |
-| 4 | **T2**: "Dentist tomorrow at 9" → card | 3 | Just write it in Telegram. |
-| 5 | **T3**: after Yes, ✓ saved | 2 | Saved, and in your calendar. |
-| 6 | `09_card_yes` | 2.5 | (the card itself) |
-| 7 | `10_chat_move_1_typed`, `11_chat_move_2_answer`, `12_chat_move_3_saved` | 2 each | Change things the same way. |
-| 8 | `13_chat_money_1_typed`, `14_chat_money_2_answer`, `15_expenses` | 2, 2, 3 | Where the money goes. |
-| 9 | **T4**: receipt photo → items | 3 | Send a photo of the receipt. |
-| 10 | `16_chat_dinner_1_typed`, `17_chat_dinner_2_answer`, `18_chat_dinner_3_saved`, `19_food` | 2, 2, 2, 3 | A week of meals, with calories. |
-| 11 | `20_chat_shopping_1_typed`, `21_chat_shopping_2_answer`, `22_chat_shopping_3_saved`, `23_groceries` | 2, 2, 2, 3 | The shopping list writes itself. |
-| 12 | **T5**: "Dinner: chicken soup and two breads" → calories | 3 | Calories from a sentence or a photo. |
-| 13 | `26_health`, `27_health_alex` | 3, 3 | Health for the whole family. |
-| 14 | **T6**: a reminder arrives with Done / Snooze | 3 | Reminders that find you. |
-| 15 | `28_circles` | 2.5 | Birthdays never missed. |
-| 16 | `29_card_private`, `30_settings_frontier` | 3, 2.5 | (the card) / The cloud model is optional, with a switch for each use. |
-| 17 | `32_home_dark`, `33_phone_home`, `35_tablet_display` | 2 each | Light, dark, phone, kitchen tablet. |
-| 18 | `36_outro` | 4 | (the card itself) |
+| 2 | **TG** `01_morning_checkin` | 3.5 | Every morning: your day and your goals, in Telegram. |
+| 3 | `02_home` | 3 | Everything for today on one screen. |
+| 4 | `03_card_talk` | 2.5 | (the card itself) |
+| 5 | **TG** `05_card_coffee` | 3 | Just write it in Telegram. |
+| 6 | **TG** `06_card_saved` | 2 | Saved, and in your calendar. |
+| 7 | `09_card_yes` | 2.5 | (the card itself) |
+| 8 | `10_chat_move_1_typed`, `11_chat_move_2_answer`, `12_chat_move_3_saved` | 2 each | Change things the same way. |
+| 9 | **TG** `09_expense_saved`, **TG** `10_money_this_month`, `15_expenses` | 2.5, 2.5, 3 | Where the money goes. |
+| 10 | **TG** `02_breakfast_plan`, **TG** `03_breakfast_logged` | 2.5, 2.5 | Meals from your plan, logged with one tap. |
+| 11 | `16_chat_dinner_1_typed`, `17_chat_dinner_2_answer`, `18_chat_dinner_3_saved`, `19_food` | 2, 2, 2, 3 | A week of meals, with calories. |
+| 12 | **TG** `12_shopping_card`, `23_groceries` | 2.5, 3 | The shopping list writes itself. |
+| 13 | **TG** `07_water_and_break`, `26_health`, `27_health_alex` | 3, 3, 3 | Health for the whole family. |
+| 14 | **TG** `14_reminder_due` | 3 | Reminders that find you. |
+| 15 | **TG** `15_report_card` | 3.5 | A report card every night. |
+| 16 | `28_circles` | 2.5 | Birthdays never missed. |
+| 17 | `29_card_private`, `30_settings_frontier` | 3, 2.5 | (the card) / The cloud model is optional, with a switch for each use. |
+| 18 | `32_home_dark`, `33_phone_home`, `35_tablet_display` | 2 each | Light, dark, phone, kitchen tablet. |
+| 19 | `36_outro` | 4 | (the card itself) |
+
+The Telegram shots are tall phone pictures. Show them in a phone outline in the middle of the
+16:9 frame. For a long message (the check-in, the report card), slowly scroll from the top of the
+picture to the bottom.
 
 **Spares for a longer cut:**
-- `04_chat_hello_1_typed`, `05_chat_hello_2_answer`: the "hi Elsa" guide.
-- `06_chat_week_1_typed`, `07_chat_week_2_answer`, `08_calendar`: the week and the calendar.
-- `24_chat_steps_1_typed`, `25_chat_steps_2_answer`: steps.
-- `31_settings_telegram`, `34_phone_food`.
+- `frames/`:
+  - `04_chat_hello_1_typed`, `05_chat_hello_2_answer`: the "hi Elsa" guide;
+  - `06_chat_week_1_typed`, `07_chat_week_2_answer`, `08_calendar`: the week and the calendar;
+  - `24_chat_steps_1_typed`, `25_chat_steps_2_answer`: steps;
+  - `31_settings_telegram`, `34_phone_food`.
+- `telegram-shots/`: `04_hi_elsa_guide`, `08_water_logged`, `11_whats_on_tomorrow`,
+  `13_shopping_list`.
+- Your real shots, if you take them: the receipt photo and calories from a sentence.
 
 **The look:** background `#f6f3ee` with soft corner glows (`#fde7c7` top right, `#cfe8f7` bottom
 left), text `#0f172a`, secondary text `#334155`, the Elsa blue `#0369a1`. Headings in
@@ -190,15 +208,17 @@ Paste this into the new chat:
 >      each one in and out.
 >    - Between shots: a 0.3 s cross-fade with `@remotion/transitions`. Within a chat sequence
 >      (typed → answer → saved), use a quick 0.15 s fade, so it reads as one moment.
->    - Telegram shots (`public/telegram-shots/T2.png` …): phone screenshots in a simple phone
->      outline, centred on the background from "The look". If a file is missing, show a
->      placeholder card that says "Telegram shot T2" instead, so the video still renders.
+>    - Telegram shots (`public/telegram-shots/*.png`, 1236×2676): phone screenshots in a simple
+>      phone outline, centred on the background from "The look", as tall as the frame allows.
+>      For the long ones (`01_morning_checkin`, `15_report_card`), pan slowly from the top of
+>      the picture to the bottom. If a file is missing, show a placeholder card with its name
+>      instead, so the video still renders.
 >    - Music: if `public/music/music.mp3` exists, play it at about 30% volume, fading in over 1 s
 >      and out over 2 s.
 > 2. **`ElsaDemoFeed`**, 1080×1350 (4:5) for the LinkedIn feed. The same shots, with each frame
 >    filling the width and the caption above it.
 > 3. Three GIF compositions, 960×540 at 15 fps, 6–8 s each, under 10 MB:
->    - **`GifTelegramCard`**: T2 → T3;
+>    - **`GifTelegramCard`**: Telegram `05_card_coffee` → `06_card_saved`;
 >    - **`GifMoveDentist`**: frames 10 → 11 → 12;
 >    - **`GifDinner`**: frames 16 → 17 → 18 → 19.
 >
