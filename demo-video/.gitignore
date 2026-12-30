@@ -1,0 +1,13 @@
+# The Telegram demo's data folder holds the bot token and the API key
+telegram-demo/
+
+# Copies and renders made while editing. Put the final video in a GitHub Release, not in git.
+remotion/public/frames/
+remotion/public/telegram-shots/
+remotion/public/music/
+remotion/public/gpu-clips/
+remotion/out/
+out/
+*.mp4
+*.mov
+*.gif
