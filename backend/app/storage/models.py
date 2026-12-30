@@ -68,4 +68,3 @@ class Preferences(BaseModel):
     expense_categories: list[str] = []
     dinner_ideas: list[str] = []
     news_feeds: list[NewsFeed] = []
-    home: str = ""  # where a route starts unless told otherwise ("how do I get to ...")

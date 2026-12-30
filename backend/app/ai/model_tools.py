@@ -24,7 +24,6 @@ STRUCTURED = {
     "check_mail",
     "read_mail",
     "draft_mail",
-    "find_route",
 }
 
 ROUTER = (
@@ -215,29 +214,11 @@ _DRAFT_MAIL = {
     },
 }
 
-_ROUTE = {
-    "name": "find_route",
-    "description": "Public transport in Stockholm (SL): how to get somewhere, the next bus.",
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "to": _text("Where to, as said.", 80),
-            "from": _text("Where from, when said (otherwise home or where the user is).", 80),
-            "when": _text("The time as said ('at 9', 'tomorrow at 8'); leave out for now."),
-            "arrive": {"type": "boolean",
-                       "description": "The time is when to be there, not when to leave."},
-            "mode": _enum(["bus", "metro", "train", "tram", "boat"], "Only when said."),
-        },
-        "required": ["to"],
-    },
-}  # fmt: skip
-
 
 def build_all_tools(
     categories: list[str],
     *,
     mail: bool = False,
-    routes: bool = False,
     health: bool = False,
     meals: bool = False,
     food: bool = False,
@@ -260,6 +241,4 @@ def build_all_tools(
         tools.append(_PURCHASES)
     if mail:
         tools += [_CHECK_MAIL, _READ_MAIL, _DRAFT_MAIL]
-    if routes:
-        tools.append(_ROUTE)
     return tools

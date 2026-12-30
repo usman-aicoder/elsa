@@ -47,66 +47,6 @@
         }
       }
     },
-    "/api/settings/routes": {
-      "get": {
-        "tags": [
-          "routes"
-        ],
-        "summary": "Get Settings",
-        "operationId": "get_settings_api_settings_routes_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RouteSettings"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "routes"
-        ],
-        "summary": "Put Settings",
-        "operationId": "put_settings_api_settings_routes_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RouteSettingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RouteSettings"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/wellness": {
       "get": {
         "tags": [
@@ -5155,7 +5095,6 @@
               "grocery_edit",
               "read_mail",
               "draft_mail",
-              "find_route",
               "log_health",
               "health_goal",
               "health_stats",
@@ -5201,7 +5140,6 @@
               "grocery_edit",
               "read_mail",
               "draft_mail",
-              "find_route",
               "log_health",
               "health_goal",
               "health_stats",
@@ -5943,7 +5881,6 @@
               "grocery_edit",
               "read_mail",
               "draft_mail",
-              "find_route",
               "log_health",
               "health_goal",
               "health_stats",
@@ -9775,11 +9712,6 @@
             "type": "array",
             "title": "News Feeds",
             "default": []
-          },
-          "home": {
-            "type": "string",
-            "title": "Home",
-            "default": ""
           }
         },
         "type": "object",
@@ -10482,7 +10414,6 @@
               "grocery_edit",
               "read_mail",
               "draft_mail",
-              "find_route",
               "log_health",
               "health_goal",
               "health_stats",
@@ -10574,16 +10505,6 @@
               }
             ]
           },
-          "routes": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Routes"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "grocery": {
             "anyOf": [
               {
@@ -10655,189 +10576,6 @@
         ],
         "title": "Result"
       },
-      "RouteLeg": {
-        "properties": {
-          "mode": {
-            "type": "string",
-            "title": "Mode"
-          },
-          "line": {
-            "type": "string",
-            "title": "Line"
-          },
-          "direction": {
-            "type": "string",
-            "title": "Direction"
-          },
-          "start": {
-            "type": "string",
-            "title": "Start"
-          },
-          "end": {
-            "type": "string",
-            "title": "End"
-          },
-          "depart": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Depart"
-          },
-          "arrive": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Arrive"
-          },
-          "platform": {
-            "type": "string",
-            "title": "Platform",
-            "default": ""
-          },
-          "minutes": {
-            "type": "integer",
-            "title": "Minutes"
-          }
-        },
-        "type": "object",
-        "required": [
-          "mode",
-          "line",
-          "direction",
-          "start",
-          "end",
-          "depart",
-          "arrive",
-          "minutes"
-        ],
-        "title": "RouteLeg"
-      },
-      "RouteOption": {
-        "properties": {
-          "depart": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Depart"
-          },
-          "arrive": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Arrive"
-          },
-          "minutes": {
-            "type": "integer",
-            "title": "Minutes"
-          },
-          "changes": {
-            "type": "integer",
-            "title": "Changes"
-          },
-          "summary": {
-            "type": "string",
-            "title": "Summary"
-          },
-          "legs": {
-            "items": {
-              "$ref": "#/components/schemas/RouteLeg"
-            },
-            "type": "array",
-            "title": "Legs"
-          },
-          "leave_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Leave At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "depart",
-          "arrive",
-          "minutes",
-          "changes",
-          "summary",
-          "legs",
-          "leave_at"
-        ],
-        "title": "RouteOption"
-      },
-      "RouteSettings": {
-        "properties": {
-          "home": {
-            "type": "string",
-            "title": "Home"
-          }
-        },
-        "type": "object",
-        "required": [
-          "home"
-        ],
-        "title": "RouteSettings"
-      },
-      "RouteSettingsIn": {
-        "properties": {
-          "home": {
-            "type": "string",
-            "maxLength": 200,
-            "title": "Home"
-          }
-        },
-        "type": "object",
-        "required": [
-          "home"
-        ],
-        "title": "RouteSettingsIn"
-      },
-      "Routes": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "start": {
-            "type": "string",
-            "title": "Start"
-          },
-          "end": {
-            "type": "string",
-            "title": "End"
-          },
-          "asked": {
-            "type": "string",
-            "title": "Asked"
-          },
-          "event": {
-            "type": "string",
-            "title": "Event",
-            "default": ""
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/RouteOption"
-            },
-            "type": "array",
-            "title": "Options"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "start",
-          "end",
-          "asked",
-          "options"
-        ],
-        "title": "Routes"
-      },
       "Saved": {
         "properties": {
           "type": {
@@ -10867,7 +10605,6 @@
               "grocery_edit",
               "read_mail",
               "draft_mail",
-              "find_route",
               "log_health",
               "health_goal",
               "health_stats",

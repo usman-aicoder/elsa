@@ -201,19 +201,6 @@ TOPICS: list[Topic] = [
         ["Gmail must be allowed for this chat in Settings → Telegram."],
         page="",
     ),
-    Topic(
-        "travel",
-        "🚌",
-        "Travel",
-        "Public transport routes in Stockholm with SL's live times.",
-        ["Next bus to Odenplan", "How do I get to Kista?", "How do I get to the dentist?"],
-        ["Routes start from your home address (Settings → Routes)."],
-        [
-            "Share your location first and routes start from there for the next hour. Pick a "
-            "route for its steps and a reminder to leave."
-        ],
-        page="",
-    ),
 ]
 BY_KEY = {t.key: t for t in TOPICS}
 

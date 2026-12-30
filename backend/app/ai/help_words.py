@@ -20,7 +20,6 @@ NAMES = {
     "circles": ["circles", "circle", "family", "friends", "people", "contacts", "birthdays"],
     "news": ["news", "weather", "briefing", "headlines", "search", "web search"],
     "email": ["email", "emails", "e-mail", "mail", "gmail", "inbox"],
-    "travel": ["travel", "routes", "route", "transport", "bus", "sl", "directions", "trains"],
 }  # fmt: skip
 WORD = {w: key for key, words in NAMES.items() for w in words}
 # Alone, these are more likely a question about the numbers ("water?"), so they need a help word.

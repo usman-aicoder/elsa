@@ -20,9 +20,9 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-# The result of these needs no rating: the guide is fixed text, a meal estimate and a route
-# have their own buttons.
-NOT_RATED = {"guide", "estimate_meal", "find_route"}
+# The result of these needs no rating: the guide is fixed text, a meal estimate has its own
+# buttons.
+NOT_RATED = {"guide", "estimate_meal"}
 # These show what an email says: the example is kept, never the email.
 MAIL_TOOLS = {"check_mail", "read_mail", "draft_mail"}
 KEEP_IDS = 300

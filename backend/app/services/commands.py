@@ -31,7 +31,6 @@ from app.ai import (
     mail_words,
     product_words,
     ranges,
-    route_words,
 )
 from app.ai.clean import for_needle
 from app.ai.decision import MAX_CALLS, Decision, Policy
@@ -45,7 +44,6 @@ from app.ai.when import resolve
 from app.integrations.frontier import FrontierError
 from app.integrations.google import GoogleError
 from app.integrations.news import NewsItem
-from app.integrations.sl import RouteError
 from app.integrations.weather import Weather, WeatherService
 from app.services import agenda, changes, guide
 from app.services import dashboard as svc
@@ -58,7 +56,6 @@ from app.services.guide import Guide
 from app.services.health import HealthProblem, HealthService, by_date, goal_text, show
 from app.services.inputs import EventIn, ExpenseIn, NoteIn, ReminderIn
 from app.services.products import ProductService
-from app.services.routes import Routes, RouteService
 from app.storage.food import Meal
 from app.storage.models import Event, Expense, Reminder
 from app.storage.store import DataStore
@@ -85,7 +82,6 @@ ToolName = Literal[
     "grocery_edit",  # add, remove, never / skip / always suggest: a card
     "read_mail",  # one email, opened when asked for (app.ai.mail_words)
     "draft_mail",  # an email for Gmail's Drafts: a card, never sent
-    "find_route",  # ways to get somewhere with SL (app.ai.route_words), a read
     "log_health",  # weight, sugar, calories, steps, activity (app.ai.health_words): a card
     "health_goal",  # a goal for one of those: a card
     "health_stats",  # "how many calories today?": counted in code, a read
@@ -198,7 +194,6 @@ class Result(BaseModel):
     news: list[NewsItem] | None = None
     mail: Mail | None = None  # check_mail: from the copy on the Pi
     email: MailMessage | None = None  # read_mail: the one email that was asked for
-    routes: Routes | None = None  # find_route: up to three ways, with their steps
     grocery: GroceryState | None = None  # list_grocery: the list and what is suggested
     message: str | None = None
     ask: str | None = None  # ask_assistant: the browser streams the answer from /api/chat
@@ -311,7 +306,6 @@ REFUSALS = {
     "meal_which": "Which dish do you want?",
     "unsure": "I am not sure I understood that. Can you say it another way?",
     "mail_failed": "I couldn't do that in Gmail.",
-    "route_failed": "I couldn't find a route.",
     "health_failed": "I couldn't do that with health.",
     "mail_not_here": (
         "Gmail is not allowed in this chat. It can be switched on in Elsa → Settings → " "Telegram."
@@ -324,7 +318,6 @@ FAILURES = {
     "meal_which",
     "unsure",
     "mail_failed",
-    "route_failed",
     "health_failed",
 }  # the reason is in the decision's warning
 MAX_LISTED = 60
@@ -390,7 +383,6 @@ class Commands:
         products: ProductService | None = None,
         receipts=None,  # app.services.receipts.ReceiptService
         llm=None,  # app.ai.llm_adapter.LLM (Qwen): writes a draft email's words
-        routes: RouteService | None = None,
         health: HealthService | None = None,
         food_photos=None,  # app.services.food_photos.FoodPhotoService: a meal's calories
         training=None,  # app.services.training.TrainingSet: examples kept for later
@@ -406,8 +398,6 @@ class Commands:
         self.products = products
         self.receipts = receipts
         self.llm = llm
-        self.routes = routes
-        self._planned: dict[str, Routes] = {}  # routes found lately, by id
         self.health = health
         self.food_photos = food_photos
         self.training = training
@@ -423,18 +413,16 @@ class Commands:
         self,
         text: str,
         mail_ok: bool = True,
-        here: tuple[float, float] | None = None,
         speaker: str | None = None,
     ) -> CommandResponse:
         """`mail_ok`: may this conversation see the Gmail (a Telegram chat only when allowed).
-        `here`: where the person is (a location just shared in Telegram), for routes.
         `speaker`: a Telegram chat's family member ("" when not chosen yet): health is then only
         that person's. None (the web app): the owner's, or whoever the sentence names.
 
         With the frontier model switched on for sentences, it reads every sentence (model first,
         app.ai.model_tools); code still decides. Without it, or when it cannot be reached, the
         code rules read the sentences they know and Needle the rest."""
-        resp = await self._handle(text, mail_ok, here, speaker)
+        resp = await self._handle(text, mail_ok, speaker)
         self._keep(resp, "web" if speaker is None else "telegram")
         return resp
 
@@ -442,9 +430,7 @@ class Commands:
         """The frontier model reads every sentence (Settings → Frontier model → sentences)."""
         return bool(self.frontier and self.frontier.commands_on)
 
-    async def _handle(
-        self, text: str, mail_ok: bool, here: tuple[float, float] | None, speaker: str | None
-    ) -> CommandResponse:
+    async def _handle(self, text: str, mail_ok: bool, speaker: str | None) -> CommandResponse:
         original = text
         asking = help_words.parse(original)
         if asking is not None:  # "hi Elsa", "expenses", "help with health": the guide
@@ -457,9 +443,9 @@ class Commands:
             decisions = [Decision("refuse", None, {}, None, "health_failed", [say])]
             return self._respond(original, decisions, [{}], {}, 0, None, mail_ok)
         if not self.every_sentence():
-            return await self._by_rules(original, text, mail_ok, here, speaker)
+            return await self._by_rules(original, text, mail_ok, speaker)
         try:
-            return await self._by_model(original, text, mail_ok, here, speaker)
+            return await self._by_model(original, text, mail_ok, speaker)
         except FrontierError as exc:
             if exc.kind != "offline":  # a key or provider problem is shown, not hidden
                 decisions = [Decision("refuse", None, {}, None, "frontier_failed", [str(exc)])]
@@ -468,7 +454,7 @@ class Commands:
             note = f"{exc} Elsa's own rules answered instead."
             log.warning("Frontier model failed for a sentence (%s); code rules answer", exc.kind)
         try:
-            resp = await self._by_rules(original, text, mail_ok, here, speaker, local=True)
+            resp = await self._by_rules(original, text, mail_ok, speaker, local=True)
         except NeedleUnavailable:
             decisions = [Decision("refuse", None, {}, None, "frontier_failed", [note])]
             return self._respond(original, decisions, [{}], {}, 0, None, mail_ok)
@@ -480,7 +466,6 @@ class Commands:
         original: str,
         text: str,
         mail_ok: bool,
-        here: tuple[float, float] | None,
         speaker: str | None,
         local: bool = False,
     ) -> CommandResponse:
@@ -492,11 +477,6 @@ class Commands:
             decisions = [await self._mail_decision(mailing, mail_ok)]
             proposed = [dict(decisions[0].args)]
             return self._respond(original, decisions, proposed, response, latency_ms, None,
-                                 mail_ok)  # fmt: skip
-        going = route_words.parse(text) if self.routes is not None and not shopping else None
-        if going:  # "next bus to Odenplan": SL is asked, in code
-            decisions = [await self._route_decision(going, here)]
-            return self._respond(original, decisions, [dict(decisions[0].args)], {}, 0, None,
                                  mail_ok)  # fmt: skip
         planned = health_words.planned_meal(text) if self.health and not shopping else None
         said = None if planned or not self.health or shopping else health_words.meal_said(text)
@@ -658,7 +638,7 @@ class Commands:
             dish = " ".join(str(d.args.get("place") or "").split())
             if dish and food_words.ok_dish(dish):
                 plan = {"meal": meal, "day": when, "food": dish}
-                out.append(await self._from_model("plan_meal", plan, text, True, None, None))
+                out.append(await self._from_model("plan_meal", plan, text, True, None))
                 continue
             day = food_words.meal_day(when or None, meal, self.clock()) or self._today()
             name = "today" if day == self._today() else f"{day:%A %d %b}"
@@ -698,7 +678,6 @@ class Commands:
         original: str,
         text: str,
         mail_ok: bool,
-        here: tuple[float, float] | None,
         speaker: str | None,
     ) -> CommandResponse:
         """The frontier model reads the sentence and proposes calls from every tool; code turns
@@ -706,7 +685,7 @@ class Commands:
         caller's: then the code rules answer."""
         categories = self.store.preferences()[0].expense_categories
         tools = build_all_tools(
-            categories, mail=self.google is not None, routes=self.routes is not None,
+            categories, mail=self.google is not None,
             health=self.health is not None, meals=self.food_photos is not None,
             food=self.food is not None, grocery=self.grocery is not None,
             products=self.products is not None,
@@ -724,7 +703,7 @@ class Commands:
             if call.get("name") in STRUCTURED:
                 args = call.get("arguments")
                 args = args if isinstance(args, dict) else {}
-                decisions.append(await self._from_model(call["name"], args, text, mail_ok, here,
+                decisions.append(await self._from_model(call["name"], args, text, mail_ok,
                                                         speaker))  # fmt: skip
                 proposed.append(dict(args))
         decisions = await self._meals_not_events(text, decisions)
@@ -737,7 +716,6 @@ class Commands:
         a: dict,
         text: str,
         mail_ok: bool,
-        here: tuple[float, float] | None,
         speaker: str | None,
     ) -> Decision:
         """One of app.ai.model_tools' calls -> the decision its code rule would make. Every
@@ -875,14 +853,6 @@ class Commands:
                         a.get("reply") is True,
                     )
                 return await self._mail_decision(mail, mail_ok)
-            if name == "find_route" and self.routes is not None:
-                if not (to := said("to", 80)):
-                    return ask("route_failed", "Where do you want to go?")
-                mode = a.get("mode") if a.get("mode") in ("bus", "metro", "train", "tram",
-                                                          "boat") else ""  # fmt: skip
-                going = route_words.RouteIntent(to, said("from", 80), said("when"),
-                                                a.get("arrive") is True, mode)  # fmt: skip
-                return await self._route_decision(going, here)
         except (TypeError, ValueError, InvalidOperation):
             return ask("unsure", "I am not sure I understood that. Can you say it another way?")
         return Decision("refuse", None, {}, None, "unknown_tool")
@@ -956,21 +926,6 @@ class Commands:
 
     def rate(self, command_id: str, good: bool, channel: str) -> bool:
         return bool(self.training) and self.training.rate(command_id, good, channel)
-
-    # -- routes ----------------------------------------------------------------------------
-
-    async def _route_decision(
-        self, intent: route_words.RouteIntent, here: tuple[float, float] | None
-    ) -> Decision:
-        try:
-            found = await self.routes.plan(intent, here)
-        except RouteError as exc:
-            return Decision("refuse", None, {}, None, "route_failed", [str(exc)])
-        self._planned[found.id] = found
-        while len(self._planned) > 20:
-            self._planned.pop(next(iter(self._planned)))
-        args = {"id": found.id, "to": intent.to, "from": intent.origin, "when": intent.when}
-        return Decision("auto", "find_route", args, None, "route_words")
 
     # -- mail --------------------------------------------------------------------------------
 
@@ -1700,11 +1655,6 @@ class Commands:
             kind = args.get("kind") or None
             text = self.health.answer(str(args["person"]), kind, start, end, str(args["label"]))
             return Result(tool=tool, title="Health", message=text)
-        if tool == "find_route":
-            found = self._planned.get(str(args.get("id", "")))
-            if found is None:
-                return Result(tool=tool, title="Route", message="Ask for that route again.")
-            return Result(tool=tool, title=f"To {found.end}", routes=found)
         if tool == "read_mail":
             msg = self._opened.get(str(args.get("id", "")))
             if msg is None:

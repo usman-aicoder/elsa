@@ -87,8 +87,6 @@ actual work. Anything that saves or changes data asks **Yes / Cancel** first.
   model and checked by code.
 - **News and weather**: your own RSS feeds, a news ticker and the local forecast.
 - **Email (Gmail)**: what's unread, read one email, and save drafts. Elsa never sends email.
-- **Travel**: public-transport routes with live times (currently Stockholm's SL), from your
-  home or your shared location, with a reminder to leave.
 - **Web search** for public facts (Perplexity, with your own key).
 - **The look**: painted wallpaper scenes that change with the time of day, or your own photo,
   dark mode, a phone layout, and a **tablet home display** for the kitchen.
@@ -175,7 +173,6 @@ macOS or Windows computer. [docs/INSTALL.md](docs/INSTALL.md) covers:
    - **Frontier model**: an Anthropic or OpenAI key, with separate switches for sentences,
      answers, receipts, food photos and the food plan.
    - **Web search**: a Perplexity key.
-   - **Routes**: your home address.
 
 Every key is stored on your machine in `secrets.json` (readable only by you) and never logged.
 
@@ -212,7 +209,7 @@ The design notes in [docs/design](docs/design) explain why things work the way t
 ## Roadmap
 
 - One-command install (Docker Compose, and an install script for the Pi)
-- Public-transport routes and receipt languages beyond Stockholm and Swedish
+- Receipt languages beyond Swedish and English
 - More chat apps (WhatsApp, Signal)
 - A local model fine-tuned (LoRA) on your own 👍 / 👎 examples, so the Pi understands you
   better without the cloud

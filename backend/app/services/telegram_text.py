@@ -9,7 +9,6 @@ from datetime import date
 from app.services.briefing import Briefing
 from app.services.commands import Card, Refusal, Result, Saved
 from app.services.receipts import Committed, Draft
-from app.services.routes import Routes
 from app.storage.models import Event
 
 HELP = (
@@ -139,45 +138,6 @@ def grocery_text(g) -> str:
             lines.append(f"• {s.name}{_qty(s.qty)}  ({s.note}{price}{shop})")
     lines += ["", g.info.message]
     lines.append("Say “add milk to the list”, “take milk off the list” or “never suggest milk”.")
-    return "\n".join(lines)
-
-
-_ICON = {"walk": "🚶", "bus": "🚌", "metro": "🚇", "train": "🚆", "tram": "🚋", "boat": "⛴",
-         "taxi": "🚕"}  # fmt: skip
-_MODE_WORD = {"bus": "bus", "metro": "metro", "train": "train", "tram": "tram", "boat": "boat",
-              "taxi": "taxi"}  # fmt: skip
-
-
-def _changes(n: int) -> str:
-    return "direct" if n == 0 else f"{n} change{'s' if n != 1 else ''}"
-
-
-def routes_text(r: Routes) -> str:
-    head = f"🗺 To {r.end} from {r.start}, {r.asked}:"
-    if r.event:
-        head = f"🗺 To {r.event} from {r.start}, {r.asked}:"
-    lines = [head]
-    for n, o in enumerate(r.options, start=1):
-        lines.append(f"{n}) {o.depart:%H:%M} → {o.arrive:%H:%M}  ({o.minutes} min, "
-                     f"{_changes(o.changes)})  {o.summary}")  # fmt: skip
-    if r.note:
-        lines.append(r.note)
-    lines.append("Pick one for the steps.")
-    return "\n".join(lines)
-
-
-def route_steps_text(r: Routes, o) -> str:
-    lines = [f"{o.depart:%H:%M} → {o.arrive:%H:%M}, {o.minutes} min ({_changes(o.changes)})"]
-    for leg in o.legs:
-        if leg.mode == "walk":
-            lines.append(f"🚶 Walk {leg.minutes} min to {leg.end}")
-            continue
-        towards = f" towards {leg.direction}" if leg.direction else ""
-        platform = f" (platform {leg.platform})" if leg.platform else ""
-        lines.append(f"{_ICON.get(leg.mode, '•')} {leg.depart:%H:%M} {_MODE_WORD[leg.mode]} "
-                     f"{leg.line}{towards} from {leg.start}{platform} → {leg.end} "
-                     f"{leg.arrive:%H:%M}")  # fmt: skip
-    lines.append(f"Leave by {o.depart:%H:%M}. Times are SL's live times.")
     return "\n".join(lines)
 
 

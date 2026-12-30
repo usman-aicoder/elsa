@@ -38,24 +38,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/settings/routes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Settings */
-        get: operations["get_settings_api_settings_routes_get"];
-        /** Put Settings */
-        put: operations["put_settings_api_settings_routes_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/wellness": {
         parameters: {
             query?: never;
@@ -2083,7 +2065,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "find_route" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
+            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
         };
         /** Card */
         Card: {
@@ -2096,7 +2078,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "find_route" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
+            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
             /** Question */
             question: string;
             /** Confidence */
@@ -2360,7 +2342,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "find_route" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
+            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
             event?: components["schemas"]["EventIn"] | null;
             reminder?: components["schemas"]["ReminderIn"] | null;
             expense?: components["schemas"]["ExpenseIn"] | null;
@@ -3889,11 +3871,6 @@ export interface components {
              * @default []
              */
             news_feeds: components["schemas"]["NewsFeed"][];
-            /**
-             * Home
-             * @default
-             */
-            home: string;
         };
         /** Profile */
         "Profile-Input": {
@@ -4163,7 +4140,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "find_route" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
+            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
             /** Title */
             title: string;
             /** Events */
@@ -4176,7 +4153,6 @@ export interface components {
             news?: components["schemas"]["NewsItem"][] | null;
             mail?: components["schemas"]["Mail"] | null;
             email?: components["schemas"]["MailMessage"] | null;
-            routes?: components["schemas"]["Routes"] | null;
             grocery?: components["schemas"]["GroceryState"] | null;
             /** Message */
             message?: string | null;
@@ -4186,92 +4162,6 @@ export interface components {
             search?: string | null;
             guide?: components["schemas"]["Guide"] | null;
             food?: components["schemas"]["FoodDraft"] | null;
-        };
-        /** RouteLeg */
-        RouteLeg: {
-            /** Mode */
-            mode: string;
-            /** Line */
-            line: string;
-            /** Direction */
-            direction: string;
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /**
-             * Depart
-             * Format: date-time
-             */
-            depart: string;
-            /**
-             * Arrive
-             * Format: date-time
-             */
-            arrive: string;
-            /**
-             * Platform
-             * @default
-             */
-            platform: string;
-            /** Minutes */
-            minutes: number;
-        };
-        /** RouteOption */
-        RouteOption: {
-            /**
-             * Depart
-             * Format: date-time
-             */
-            depart: string;
-            /**
-             * Arrive
-             * Format: date-time
-             */
-            arrive: string;
-            /** Minutes */
-            minutes: number;
-            /** Changes */
-            changes: number;
-            /** Summary */
-            summary: string;
-            /** Legs */
-            legs: components["schemas"]["RouteLeg"][];
-            /**
-             * Leave At
-             * Format: date-time
-             */
-            leave_at: string;
-        };
-        /** RouteSettings */
-        RouteSettings: {
-            /** Home */
-            home: string;
-        };
-        /** RouteSettingsIn */
-        RouteSettingsIn: {
-            /** Home */
-            home: string;
-        };
-        /** Routes */
-        Routes: {
-            /** Id */
-            id: string;
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /** Asked */
-            asked: string;
-            /**
-             * Event
-             * @default
-             */
-            event: string;
-            /** Options */
-            options: components["schemas"]["RouteOption"][];
-            /** Note */
-            note?: string | null;
         };
         /** Saved */
         Saved: {
@@ -4284,7 +4174,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "find_route" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
+            tool: "add_event" | "add_reminder" | "log_expense" | "add_note" | "list_events" | "expense_summary" | "get_briefing" | "ask_assistant" | "web_search" | "check_mail" | "plan_meal" | "edit_item" | "delete_item" | "product_stats" | "list_grocery" | "grocery_edit" | "read_mail" | "draft_mail" | "log_health" | "health_goal" | "health_stats" | "guide" | "estimate_meal";
             /** Entry Id */
             entry_id: string;
             /** Message */
@@ -4714,59 +4604,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Status"];
-                };
-            };
-        };
-    };
-    get_settings_api_settings_routes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouteSettings"];
-                };
-            };
-        };
-    };
-    put_settings_api_settings_routes_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RouteSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouteSettings"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

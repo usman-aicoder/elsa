@@ -11,7 +11,6 @@ READ_TOOLS = {"list_events", "expense_summary", "get_briefing", "ask_assistant",
 CODE_READ_TOOLS = {
     "check_mail",
     "read_mail",
-    "find_route",
     "health_stats",
     "list_grocery",
     "product_stats",

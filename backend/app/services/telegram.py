@@ -62,7 +62,6 @@ from app.services.health_setup import Reply as SetupReply
 from app.services.inputs import EventIn, ExpenseIn, NoteIn, ReminderIn
 from app.services.receipts import MAX_BYTES as MAX_RECEIPT_BYTES
 from app.services.receipts import Rejected as ReceiptRejected
-from app.services.routes import Routes
 
 log = logging.getLogger(__name__)
 
@@ -71,7 +70,6 @@ CODE_TRIES = 5
 STALE_MESSAGE_MIN = 15  # messages that waited longer (Pi was off) are not run
 REMINDER_LATE_H = 3  # a reminder missed by more than this is skipped, not sent late
 KEEP_CARDS = 50
-HERE_MINUTES = 60  # a shared location is where routes start, for this long
 MAX_CHATS = 5  # people per bot
 MAX_BOTS = 5
 
@@ -115,8 +113,6 @@ class BotRunner:
         self._task: asyncio.Task | None = None
         self._jobs: set[asyncio.Task] = set()
         self._cards: dict[str, tuple[str, Card]] = {}  # key -> (chat it was shown in, card)
-        self._routes: dict[str, tuple[str, Routes]] = {}  # route id -> (chat, the ways found)
-        self._here: dict[str, tuple[float, float, float]] = {}  # chat -> lat, lon, when (memory)
         self._photos: dict[str, tuple[str, str, str]] = {}  # key -> chat, file id, caption
         self._code: str | None = None
         self._code_until = 0.0
@@ -256,17 +252,14 @@ class BotRunner:
             await self._try_pair(chat_id, m, text)
             return
         if not text:
-            if loc := m.get("location"):
-                await self._location(chat_id, loc)
-            elif voice := m.get("voice") or m.get("audio"):
+            if voice := m.get("voice") or m.get("audio"):
                 await self._voice(chat_id, voice)
             elif file_id := _receipt_file(m):
                 await self._photo(chat_id, file_id, str(m.get("caption") or ""), _is_pdf(m))
             else:
                 await self.api.send(
                     chat_id,
-                    "I can read text, voice messages, a shared location (for routes), and photos "
-                    "or PDFs of receipts.",
+                    "I can read text, voice messages, and photos or PDFs of receipts.",
                 )
             return
         if text.startswith("/"):
@@ -613,7 +606,6 @@ class BotRunner:
             resp = await self.state.commands.handle(
                 text[:300],
                 mail_ok=bool(chat and chat.mail),
-                here=self._where(chat_id),
                 speaker=chat.person if chat else "",
             )
         except NeedleUnavailable:
@@ -641,70 +633,10 @@ class BotRunner:
                     [("✓ Yes", f"y:{key}"), ("✗ Cancel", f"n:{key}")],
                 )
 
-    async def _location(self, chat_id: str, loc: dict) -> None:
-        """A shared location: where routes start for the next hour. Kept in memory only, and
-        sent to SL only when a route is asked for."""
-        try:
-            lat, lon = float(loc["latitude"]), float(loc["longitude"])
-        except (KeyError, TypeError, ValueError):
-            await self.api.send(chat_id, "I couldn't read that location.")
-            return
-        self._here[chat_id] = (lat, lon, time.monotonic())
-        await self.api.send(
-            chat_id,
-            f"📍 Got it. For the next {HERE_MINUTES} minutes, routes start from here. Ask “next "
-            "bus to Odenplan” or “how do I get to …”.",
-        )
-
-    def _where(self, chat_id: str) -> tuple[float, float] | None:
-        found = self._here.get(chat_id)
-        if found and time.monotonic() - found[2] < HERE_MINUTES * 60:
-            return found[0], found[1]
-        self._here.pop(chat_id, None)
-        return None
-
-    async def _routes_out(self, chat_id: str, routes: Routes) -> None:
-        self._routes[routes.id] = (chat_id, routes)
-        while len(self._routes) > KEEP_CARDS:
-            self._routes.pop(next(iter(self._routes)))
-        buttons = [(f"{n}) {o.depart:%H:%M} → {o.arrive:%H:%M}", f"rt:{routes.id}:{n - 1}")
-                   for n, o in enumerate(routes.options, start=1)]  # fmt: skip
-        await self.api.send(chat_id, words.routes_text(routes), buttons)
-
-    async def _route_button(self, cb: dict, chat_id: str, rest: str) -> None:
-        route_id, _, pick = rest.partition(":")
-        index, _, remind = pick.partition(":")
-        shown_in, routes = self._routes.get(route_id, ("", None))
-        await self.api.answer_callback(cb["id"])
-        if routes is None or shown_in != chat_id or not index.isdigit():
-            await self.api.send(chat_id, "That route has expired. Ask again.")
-            return
-        option = routes.options[min(int(index), len(routes.options) - 1)]
-        if not remind:
-            buttons = []
-            if option.leave_at > self.state.clock():
-                buttons = [(f"⏰ Remind me at {option.leave_at:%H:%M} to leave",
-                            f"rt:{route_id}:{index}:r")]  # fmt: skip
-            await self.api.send(chat_id, words.route_steps_text(routes, option), buttons)
-            return
-        try:
-            r = self.state.actions.add_reminder(ReminderIn(
-                kind="once", date=option.leave_at.date(),
-                time=option.leave_at.time().replace(second=0, microsecond=0),
-                text=f"Leave for {routes.end} ({option.summary}, {option.depart:%H:%M})"[:200],
-            ))  # fmt: skip
-        except (Invalid, Conflict, ValidationError) as exc:
-            await self.api.send(chat_id, f"Not saved: {exc}")
-            return
-        await self.api.send(chat_id, f"✓ Reminder set for {option.leave_at:%H:%M}: “{r.text}”.")
-
     async def _result(
         self, chat_id: str, r: Result, command_id: str = "", rate: list | None = None
     ) -> None:
         """`rate`: 👍/👎 buttons under the answer, for training a local model later."""
-        if r.routes is not None:
-            await self._routes_out(chat_id, r.routes)
-            return
         if r.food is not None:  # a meal's calories: the same card as a food photo
             await self._show_food(chat_id, r.food)
             return
@@ -771,8 +703,6 @@ class BotRunner:
             await self._card_button(cb, chat_id, msg.get("message_id"), kind == "y", rest)
         elif kind == "d":
             await self._done_button(cb, chat_id, msg.get("message_id"), rest)
-        elif kind == "rt":
-            await self._route_button(cb, chat_id, rest)
         elif kind == "ph":
             await self._photo_button(cb, chat_id, msg.get("message_id"), rest)
         elif kind == "fd":

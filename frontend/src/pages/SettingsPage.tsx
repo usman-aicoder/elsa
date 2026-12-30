@@ -18,7 +18,6 @@ import FoodSettings from '../components/FoodSettings'
 import FrontierSettings from '../components/FrontierSettings'
 import TrainingSettings from '../components/TrainingSettings'
 import GoogleSettings from '../components/GoogleSettings'
-import RouteSettings from '../components/RouteSettings'
 import TelegramSettings from '../components/TelegramSettings'
 import { TILES } from '../components/homeTiles'
 import { Section, Segmented, Switch } from '../components/ui/controls'
@@ -498,7 +497,6 @@ export default function SettingsPage() {
       <Perplexity />
       <TelegramSettings />
       <GoogleSettings />
-      <RouteSettings />
       <BackupSettings />
     </main>
   )

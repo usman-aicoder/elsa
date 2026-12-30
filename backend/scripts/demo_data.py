@@ -77,7 +77,7 @@ def write(folder: Path, today: date, currency: str = "SEK") -> None:
             expenses.append(f"- {next(x)} | {iso(n)} | {amount:.2f} | {currency} | groceries | "
                             f"{rng.choice(shops)}")  # fmt: skip
         if n % 7 == 1:
-            expenses.append(f"- {next(x)} | {iso(n)} | 49.00 | {currency} | transport | SL")
+            expenses.append(f"- {next(x)} | {iso(n)} | 49.00 | {currency} | transport | Bus ticket")
         if n % 9 == 4:
             expenses.append(f"- {next(x)} | {iso(n)} | {rng.randrange(95, 260)}.00 | {currency} | "
                             "eating out | Lunch")  # fmt: skip

@@ -202,8 +202,6 @@ def parse_preferences(text: str) -> tuple[Preferences, list[ParseWarning]]:
             prefs.expense_categories += [c.strip().lower() for c in value.split(",") if c.strip()]
         elif section == "dinner ideas":
             prefs.dinner_ideas.append(value)
-        elif section == "home":
-            prefs.home = prefs.home or value[:200]
         elif section == "news feeds":
             name, _, url = (p.strip() for p in value.partition("|"))
             if not name or not url.startswith(("http://", "https://")):

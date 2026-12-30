@@ -28,7 +28,6 @@ from app.api import (
     grocery,
     profile,
     receipts,
-    routes,
     status,
     telegram,
     voice,
@@ -44,7 +43,6 @@ from app.integrations.google import Google
 from app.integrations.news import NewsService
 from app.integrations.ocr import Ocr
 from app.integrations.perplexity import Perplexity
-from app.integrations.sl import SL
 from app.integrations.weather import WeatherService
 from app.jobs.scheduler import build_scheduler
 from app.services.actions import Actions, Conflict, Invalid, NotFound
@@ -63,7 +61,6 @@ from app.services.health_setup import HealthSetup
 from app.services.offers import OfferService
 from app.services.products import ProductService
 from app.services.receipts import ReceiptService
-from app.services.routes import RouteService
 from app.services.secrets import SecretStore
 from app.services.telegram import TelegramHub
 from app.services.training import TrainingSet
@@ -144,7 +141,6 @@ def create_app(
         app.state.week_planner = WeekPlanner(
             app.state.food, app.state.frontier, app.state.store, clock
         )
-        app.state.routes = RouteService(SL(app.state.http, settings.tz), app.state.store, clock)
         app.state.grocery = GroceryService(
             app.state.store, settings.currency, clock, app.state.products
         )
@@ -209,7 +205,6 @@ def create_app(
             products=app.state.products,
             receipts=app.state.receipts,
             llm=app.state.llm,
-            routes=app.state.routes,
             health=app.state.health,
             food_photos=app.state.food_photos,
             training=app.state.training,
@@ -229,7 +224,6 @@ def create_app(
 
     app = FastAPI(title="Elsa", version="0.6.0", lifespan=lifespan)
     app.include_router(status.router)
-    app.include_router(routes.router)
     app.include_router(wellness.router)
     app.include_router(dashboard.router)
     app.include_router(data.router)

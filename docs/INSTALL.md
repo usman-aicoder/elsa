@@ -108,7 +108,6 @@ Each part is optional and can be turned off again.
 - **Frontier model.** An Anthropic or OpenAI key, with a switch for each use: sentences,
   answers, receipts, food photos and the food plan. Nothing is sent to it with a switch off.
 - **Web search and cheaper offers.** A Perplexity key.
-- **Routes.** Your home address. Routes use SL (Stockholm) for now.
 - **Backups.** A backup is made every night in `~/elsa-backups`. Settings can also copy it to
   a USB drive and restore it.
 

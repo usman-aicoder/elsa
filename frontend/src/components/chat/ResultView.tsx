@@ -5,7 +5,6 @@ import MailList from '../MailList'
 import NewsList from '../NewsList'
 import FoodEstimate from '../FoodEstimate'
 import GuideView from './GuideView'
-import RouteView from './RouteView'
 import SearchAnswer from './SearchAnswer'
 import StreamedAnswer from './StreamedAnswer'
 
@@ -28,7 +27,7 @@ export default function ResultView({
   commandId?: string
 }) {
   const { events, summary, weather, message, currency, news, mail, grocery, ask, search } = result
-  const { email, routes, guide, food } = result
+  const { email, guide, food } = result
   if (guide) return <GuideView guide={guide} onAsk={onAsk} onFill={onFill} />
   if (food)
     return (
@@ -93,7 +92,6 @@ export default function ResultView({
           {mail.items.length > 0 && <MailList items={mail.items.slice(0, 5)} />}
         </div>
       )}
-      {routes && <RouteView routes={routes} />}
       {email && (
         <div className="mt-1 space-y-1">
           <p>
